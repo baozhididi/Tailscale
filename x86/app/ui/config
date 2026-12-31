@@ -1,0 +1,15 @@
+{
+    ".url": {
+        "tailscale.main": {
+            "title": "Tailscale",
+            "desc": "打开 Tailscale 管理控制台。",
+            "icon": "images/icon_{0}.png",
+            "type": "iframe",
+            "protocol": "",
+            "gatewayPrefix": "/app/tailscale",
+            "gatewaySocket": "app.sock",
+            "url": "/app/tailscale",
+            "allUsers": false
+        }
+    }
+}
