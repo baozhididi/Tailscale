@@ -1,0 +1,30 @@
+#!/bin/bash
+
+### 应用设置保存前执行：校验 UDP 端口（0 或留空表示自动选择）。
+
+PORT="${wizard_udp_port:-}"
+
+# 0 或留空 = 使用自动端口，允许保存。
+if [ -z "${PORT}" ] || [ "${PORT}" = "0" ]; then
+    exit 0
+fi
+
+case "${PORT}" in
+    *[!0-9]*)
+        echo "UDP 端口只能是数字，填 0 或留空表示自动选择。" > "${TRIM_TEMP_LOGFILE:-/dev/null}"
+        exit 1
+        ;;
+esac
+
+if [ ${#PORT} -gt 5 ]; then
+    echo "UDP 端口范围是 1024-65535，填 0 或留空表示自动选择。" > "${TRIM_TEMP_LOGFILE:-/dev/null}"
+    exit 1
+fi
+
+PORT_NUM=$((10#${PORT}))
+if [ "${PORT_NUM}" -lt 1024 ] || [ "${PORT_NUM}" -gt 65535 ]; then
+    echo "UDP 端口范围是 1024-65535，填 0 或留空表示自动选择。" > "${TRIM_TEMP_LOGFILE:-/dev/null}"
+    exit 1
+fi
+
+exit 0

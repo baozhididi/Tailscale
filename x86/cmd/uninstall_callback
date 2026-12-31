@@ -1,0 +1,144 @@
+#!/bin/bash
+
+# 卸载时修复本应用旧版本可能留下的损坏 /etc/resolv.conf。
+# 恢复顺序：systemd-resolved -> 按架构原生方式（resolvconf / NetworkManager）-> 旧备份兜底。
+# 每一步都校验结果，失败继续下一个方式。
+BACKUP_RESOLV="/etc/resolv.conf.tailscale.bak"
+
+# 普通文件里是否还有可用的 nameserver（不能只剩 100.100.100.100）
+resolv_conf_usable() {
+    local ns
+    ns=$(grep -E '^[[:space:]]*nameserver[[:space:]]+' /etc/resolv.conf 2>/dev/null | awk '{print $2}')
+    [ -n "${ns}" ] || return 1
+    # 除 100.100.100.100 外还有其它 nameserver 才算可用
+    echo "${ns}" | grep -qv '^100\.100\.100\.100$'
+}
+
+restore_via_systemd_resolved() {
+    local target
+    if [ -s /run/systemd/resolve/stub-resolv.conf ]; then
+        target="/run/systemd/resolve/stub-resolv.conf"
+    elif [ -s /run/systemd/resolve/resolv.conf ]; then
+        target="/run/systemd/resolve/resolv.conf"
+    else
+        return 1
+    fi
+    rm -f /etc/resolv.conf
+    if ln -s "${target}" /etc/resolv.conf && [ -s /etc/resolv.conf ]; then
+        echo "已将 /etc/resolv.conf 指向 ${target}"
+        return 0
+    fi
+    echo "警告：链接 ${target} 失败" >&2
+    rm -f /etc/resolv.conf
+    return 1
+}
+
+restore_via_resolvconf() {
+    [ -s /run/resolvconf/resolv.conf ] || return 1
+    rm -f /etc/resolv.conf
+    if ln -s /run/resolvconf/resolv.conf /etc/resolv.conf && [ -s /etc/resolv.conf ]; then
+        echo "已将 /etc/resolv.conf 指向 resolvconf"
+        return 0
+    fi
+    echo "警告：链接 resolvconf 失败" >&2
+    rm -f /etc/resolv.conf
+    return 1
+}
+
+restore_via_networkmanager() {
+    [ -s /run/NetworkManager/resolv.conf ] || return 1
+    rm -f /etc/resolv.conf
+    if cp -a /run/NetworkManager/resolv.conf /etc/resolv.conf && [ -s /etc/resolv.conf ]; then
+        echo "已从 NetworkManager 运行时文件恢复 /etc/resolv.conf"
+        return 0
+    fi
+    echo "警告：复制 NetworkManager 运行时文件失败" >&2
+    rm -f /etc/resolv.conf
+    return 1
+}
+
+restore_from_backup() {
+    [ -s "${BACKUP_RESOLV}" ] || return 1
+    rm -f /etc/resolv.conf
+    if cp -a "${BACKUP_RESOLV}" /etc/resolv.conf && [ -s /etc/resolv.conf ]; then
+        echo "已从备份恢复 /etc/resolv.conf"
+        # 已成功恢复，删除过期备份，避免下次再拿旧文件覆盖
+        rm -f "${BACKUP_RESOLV}"
+        return 0
+    fi
+    echo "警告：从备份恢复失败" >&2
+    rm -f /etc/resolv.conf
+    return 1
+}
+
+repair_resolv_conf() {
+    local arch
+
+    # 软链：目标存在且非空，视为正常。
+    if [ -L /etc/resolv.conf ]; then
+        if [ -s /etc/resolv.conf ]; then
+            return 0
+        fi
+        echo "检测到 /etc/resolv.conf 是悬空软链，开始修复"
+    elif [ -s /etc/resolv.conf ]; then
+        # 普通文件且非空：只剩 100.100.100.100 说明是旧版本残留。
+        if resolv_conf_usable; then
+            return 0
+        fi
+        echo "检测到 /etc/resolv.conf 只剩 100.100.100.100，开始修复"
+    else
+        echo "检测到 /etc/resolv.conf 缺失或为空，开始修复"
+    fi
+
+    arch="$(uname -m 2>/dev/null || echo unknown)"
+
+    # 1. systemd-resolved 是系统原生方式，优先使用。
+    if restore_via_systemd_resolved; then
+        return 0
+    fi
+
+    # 2. 按架构选择原生方式：X86 镜像通常有 resolvconf，ARM 镜像通常只有 NetworkManager。
+    case "${arch}" in
+        aarch64|arm64)
+            if restore_via_networkmanager; then return 0; fi
+            if restore_via_resolvconf; then return 0; fi
+            ;;
+        *)
+            if restore_via_resolvconf; then return 0; fi
+            if restore_via_networkmanager; then return 0; fi
+            ;;
+    esac
+
+    # 3. 原生方式都不可用时，退回旧版本留下的备份。
+    if restore_from_backup; then
+        return 0
+    fi
+
+    echo "警告：无法自动恢复 /etc/resolv.conf，未找到可用的 DNS 来源" >&2
+}
+
+repair_resolv_conf
+
+# 卸载时清除新手引导标记，重新安装后可再次显示引导。
+if [ -n "${TRIM_PKGVAR:-}" ]; then
+    rm -f "${TRIM_PKGVAR}/tour_done"
+fi
+
+DATA="$wizard_delete_data"
+echo "数据删除选项: $DATA"
+
+case "$DATA" in
+    "true")
+        echo "卸载前删除数据目录：$TRIM_PKGVAR"
+        if [ -n "$TRIM_PKGVAR" ] && [ -d "$TRIM_PKGVAR" ]; then
+            rm -rf "${TRIM_PKGVAR}" && echo "删除成功" || echo "删除失败" >&2
+        else
+            echo "目录不存在，无需删除"
+        fi
+        ;;
+    "false"|*)
+        echo "保留数据文件"
+        ;;
+esac
+
+exit 0

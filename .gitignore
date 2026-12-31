@@ -1,0 +1,12 @@
+*.fpk
+__pycache__/
+*.pyc
+*.log
+*.sock
+.private-patterns
+
+# Official core binaries are not committed; run fetch-deps.sh or take them from the release fpk
+x86/app/bin/tailscale
+x86/app/bin/tailscaled
+arm/app/bin/tailscale
+arm/app/bin/tailscaled

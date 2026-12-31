@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Tailscale</title>
+<script>/*{{DICT}}*/try{var m=localStorage.getItem('ts.ui.theme')||'auto';if(m!=='light'&&m!=='dark')m='auto';var d=m==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):m;document.documentElement.dataset.theme=d;document.documentElement.dataset.themeMode=m;}catch(e){}</script>
+<style>/*{{CSS}}*/</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side" aria-label="主导航">
+    <div class="side-logo" title="Tailscale"></div>
+    <nav class="side-nav" id="sideNav"></nav>
+    <div class="side-foot">
+      <button type="button" id="themeBtn" aria-label="主题模式" aria-haspopup="true" aria-expanded="false" title="主题模式"></button>
+    </div>
+  </aside>
+  <main class="main">
+    <section class="page on" data-page="home" id="page-home"></section>
+    <section class="page" data-page="devices" id="page-devices"></section>
+    <section class="page" data-page="topo" id="page-topo"></section>
+    <section class="page" data-page="settings" id="page-settings"></section>
+    <section class="page" data-page="logs" id="page-logs"></section>
+  </main>
+</div>
+<div class="theme-pop" id="themePop" hidden role="menu" aria-label="主题模式"></div>
+<div class="fab-save-wrap hidden" id="fabSaveWrap"><button type="button" class="fab-save" id="fabSave" data-act="saveconfig" title="确认并保存" aria-label="确认并保存"></button></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="modal" id="modal" hidden><div class="modal-card" id="modalCard"></div></div>
+<script>/*{{DEVICES}}*/</script>
+<script>/*{{JS}}*/</script>
+</body>
+</html>
