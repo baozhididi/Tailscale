@@ -1,7 +1,7 @@
 appname               = tailscale.server
 version               = 1.106.6-8
 display_name          = Tailscale
-desc                  = 基于 Tailscale 官方内核打造，配备自研管理界面。内置实时仪表盘、上下行流量曲线、设备自动识别、设备测速与网络拓扑，支持出口节点、子网路由、MagicDNS、Tailscale SSH、Taildrop 与对等中继；支持自动/日间/夜间主题，并可在界面内一键检查更新官方稳定版内核。
+desc                  = 基于 Tailscale 官方内核打造，配备自研管理界面。内置实时仪表盘、上下行流量曲线、设备自动识别、设备测速与网络拓扑，支持出口节点、子网路由、MagicDNS、Tailscale SSH、Taildrop 与对等中继；支持自动/日间/夜间主题；应用图标升级为 1024×1024 高清版本，修复手机端图标模糊；可在界面内一键检查更新官方稳定版内核。
 platform              = x86
 source                = thirdparty
 maintainer            = TAKEO

@@ -25,6 +25,7 @@
 - **自研界面**：全新仪表盘、设备、拓扑、设置与日志页面，不沿用第三方套件页面
 - **原生进程**：直接运行在 NAS 上，无需 Docker，通过 fnOS 统一网关 `/app/tailscale-server` 访问
 - **单一应用**：本应用用于替代系统现有的 Tailscale 应用；包名为 `tailscale.server`，使用官方标准 TUN 接口 `tailscale0`，安装前请先停用或卸载原版应用
+- **高清图标**：应用中心与界面图标均为 1024×1024 高清 PNG，手机端高分屏显示清晰
 
 ## 界面预览
 
@@ -124,7 +125,7 @@ app/bin/tailscaled（Tailscale 官方稳定版内核）── TUN tailscale0
 ```
 x86/（或 arm/）
 ├── manifest                # fnOS 应用清单（platform = x86 / arm）
-├── ICON.PNG / ICON_256.PNG # 应用图标
+├── ICON.PNG / ICON_256.PNG # 应用图标（1024×1024 高清）
 ├── cmd/                    # 生命周期脚本（start / stop / restart / status）
 ├── wizard/                 # 安装与配置向导
 ├── config/                 # 权限与资源配置

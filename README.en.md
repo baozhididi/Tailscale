@@ -25,6 +25,7 @@ A native fnOS application packaging the **official Tailscale core** (`tailscale`
 - **Custom UI**: brand-new dashboard, devices, topology, settings and logs pages
 - **Native process**: runs directly on the NAS without Docker, served through the fnOS gateway at `/app/tailscale-server`
 - **Single app**: intended to replace the existing Tailscale app; the package name is `tailscale.server` and uses the standard TUN interface `tailscale0`, so stop/uninstall the original app before installing this one
+- **Hi-res icons**: app center and in-app icons are 1024×1024 PNGs, sharp on high-DPI mobile screens
 
 ## Screenshots
 
